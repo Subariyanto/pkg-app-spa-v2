@@ -6634,6 +6634,15 @@ function viewKelolaAktivasi(view) {
     if (searchInput) searchInput.addEventListener('input', function() {
       state.search = searchInput.value;
       renderPanel();
+      // renderPanel() mengganti seluruh innerHTML → input lama ikut terhapus dan
+      // fokus hilang (dulu harus diklik ulang tiap 1 huruf). Pasang lagi fokus +
+      // posisi kursor di elemen baru.
+      var again = document.getElementById('search-kode');
+      if (again) {
+        again.focus();
+        var pos = again.value.length;
+        try { again.setSelectionRange(pos, pos); } catch (e) { /* no-op */ }
+      }
     });
 
     var filterSel = document.getElementById('filter-status');

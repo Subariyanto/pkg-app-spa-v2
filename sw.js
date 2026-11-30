@@ -1,6 +1,6 @@
 // sw.js - Service worker for PKG app
 // V7 SECURED (2026-08-26): Session token admin, rate-limit, CORS ketat, format kode PKG-XXXX-XXXX, password admin tak bocor.
-const CACHE_VERSION = 'pkg-v62-2026-11-05-ketua-pokjawas-config';
+const CACHE_VERSION = 'pkg-v63-2026-11-30-fix-fokus-search';
 
 const NETWORK_FIRST = [
   'index.html',
