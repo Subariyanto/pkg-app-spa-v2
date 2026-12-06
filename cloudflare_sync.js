@@ -290,8 +290,8 @@
   async function adminResetPassword(username, newPassword) {
     return postJson('admin/reset-password', { username: username, new_password: newPassword });
   }
-  async function adminEditAccount(username, nama, madrasah, kabupaten, role) {
-    return postJson('admin/edit-account', { username: username, nama: nama || null, madrasah: madrasah || null, kabupaten: kabupaten || null, role: role || null });
+  async function adminEditAccount(username, nama, madrasah, kabupaten, role, newUsername) {
+    return postJson('admin/edit-account', { username: username, new_username: newUsername || username, nama: nama || null, madrasah: madrasah || null, kabupaten: kabupaten || null, role: role || null });
   }
   async function adminRevokeAccount(username) { return postJson('admin/revoke-account', { username: username }); }
   async function adminUnrevokeAccount(username) { return postJson('admin/unrevoke-account', { username: username }); }

@@ -450,15 +450,23 @@ export default {
         return json({ ok: true }, 200, headers);
       }
 
-      // --- ADMIN EDIT AKUN (identitas terkunci → hanya admin yang boleh ubah) ---
-      // POST /admin/edit-account { username, nama, madrasah, kabupaten, role }
+      // --- ADMIN EDIT AKUN (identitas termasuk username hanya boleh diubah admin) ---
+      // POST /admin/edit-account { username, new_username, nama, madrasah, kabupaten, role }
       if (path === 'admin/edit-account' && request.method === 'POST') {
-        const { username, nama, madrasah, kabupaten, role } = await request.json();
+        const { username, new_username, nama, madrasah, kabupaten, role } = await request.json();
         if (!username) return json({ ok: false, message: 'Username wajib' }, 400, headers);
         const userL = String(username).trim().toLowerCase();
-        await env.DB.prepare('UPDATE pkg_accounts SET nama = ?, madrasah = ?, kabupaten = ?, role = ?, updated_at = ? WHERE username = ?')
-          .bind(nama || null, madrasah || null, kabupaten || null, role || null, new Date().toISOString(), userL).run();
-        return json({ ok: true }, 200, headers);
+        const newUserL = String(new_username || username).trim().toLowerCase();
+        if (!/^[a-z0-9._-]{3,30}$/.test(newUserL)) return json({ ok: false, message: 'Username harus 3–30 karakter (huruf kecil, angka, titik, garis bawah, atau strip)' }, 400, headers);
+        const acc = await env.DB.prepare('SELECT id FROM pkg_accounts WHERE username = ?').bind(userL).first();
+        if (!acc) return json({ ok: false, message: 'Akun tidak ditemukan' }, 404, headers);
+        if (newUserL !== userL) {
+          const duplicate = await env.DB.prepare('SELECT id FROM pkg_accounts WHERE username = ? AND id != ?').bind(newUserL, acc.id).first();
+          if (duplicate) return json({ ok: false, message: 'Username sudah digunakan akun lain' }, 409, headers);
+        }
+        await env.DB.prepare('UPDATE pkg_accounts SET username = ?, nama = ?, madrasah = ?, kabupaten = ?, role = ?, updated_at = ? WHERE id = ?')
+          .bind(newUserL, nama || null, madrasah || null, kabupaten || null, role || null, new Date().toISOString(), acc.id).run();
+        return json({ ok: true, username: newUserL }, 200, headers);
       }
 
       // --- ADMIN REVOKE / BLOKIR AKUN ---

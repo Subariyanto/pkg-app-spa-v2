@@ -6117,7 +6117,7 @@ function viewKelolaAktivasi(view) {
       '</div>' +
       '<div class="modal-body">' +
       '<div class="alert alert-info small py-2"><i class="bi bi-info-circle"></i> Identitas diisi pengguna saat aktivasi. Admin bisa memperbaiki/melengkapi di sini.</div>' +
-      '<div class="mb-2"><label class="form-label small fw-bold">Username</label><input type="text" class="form-control" value="' + escapeHtml(a.username || '') + '" readonly></div>' +
+      '<div class="mb-2"><label class="form-label small fw-bold">Username</label><input type="text" class="form-control" id="ea-username" value="' + escapeHtml(a.username || '') + '" autocomplete="off"></div>' +
       '<div class="mb-2"><label class="form-label fw-bold">Nama Lengkap</label><input type="text" class="form-control" id="ea-nama" value="' + escapeHtml(a.nama || '') + '"></div>' +
       '<div class="mb-2"><label class="form-label fw-bold">Nama Madrasah</label><input type="text" class="form-control" id="ea-madrasah" value="' + escapeHtml(a.madrasah || '') + '"></div>' +
       '<div class="mb-2"><label class="form-label fw-bold">Kabupaten/Kota</label><input type="text" class="form-control" id="ea-kabupaten" value="' + escapeHtml(a.kabupaten || '') + '"></div>' +
@@ -6136,12 +6136,20 @@ function viewKelolaAktivasi(view) {
       var b = this;
       b.disabled = true;
       b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+      var newUsername = document.getElementById('ea-username').value.trim().toLowerCase();
+      if (!newUsername) {
+        toast('Username wajib diisi.', 'warning');
+        b.disabled = false;
+        b.innerHTML = '<i class="bi bi-check-circle"></i> Simpan';
+        return;
+      }
       var res = await window.SupabaseSync.adminEditAccount(
         a.username,
         document.getElementById('ea-nama').value.trim(),
         document.getElementById('ea-madrasah').value.trim(),
         document.getElementById('ea-kabupaten').value.trim(),
-        document.getElementById('ea-role').value
+        document.getElementById('ea-role').value,
+        newUsername
       );
       if (res && res.ok) {
         toast('Identitas akun diperbarui.', 'success');
