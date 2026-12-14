@@ -1843,10 +1843,16 @@
       location.reload();
       return;
     }
-    localStorage.removeItem(KEY_LOGGED_IN);
+    // Logout navbar harus mengakhiri KEDUA sesi: akun biasa dan admin.
+    // Sesi admin yang tertinggal membuat Kelola Aktivasi tetap terbuka setelah reload.
+    adminLogout();
+    localStorage.removeItem(KEY_ACCOUNT_VERIFIED);
     // Token sesi akun ikut dicabut agar tidak bisa dipakai setelah logout
     try { if (window.SupabaseSync && window.SupabaseSync.logoutAccount) window.SupabaseSync.logoutAccount(); } catch (e) {}
     lock();
+    // Jangan kembali ke rute admin yang melewati gate login saat init().
+    try { sessionStorage.removeItem('pkg_intended_route'); } catch (e) {}
+    location.hash = '#/';
     location.reload();
   }
 
