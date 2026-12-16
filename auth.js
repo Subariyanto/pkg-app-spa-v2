@@ -1320,9 +1320,11 @@
 
     var linkAct = document.getElementById('link-to-activation');
     if (linkAct) {
-      linkAct.addEventListener('click', function () {
-        localStorage.setItem('pkg_v1_force_activation', 'true');
-        location.reload();
+      linkAct.addEventListener('click', function (e) {
+        e.preventDefault();
+        // Buka langsung, tanpa reload / ketergantungan flag di storage.
+        // Akun dan data PKG lama tetap tersimpan saat berganti formulir.
+        renderActivationScreen();
       });
     }
 
